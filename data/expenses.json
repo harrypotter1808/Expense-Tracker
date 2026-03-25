@@ -1,0 +1,16 @@
+[
+  {
+    "_id": "00cecd93-45f3-4872-8370-3ef4cd2c9503",
+    "title": "Groceries",
+    "amount": -50,
+    "category": "Food",
+    "date": "2026-03-10T11:48:47.991Z"
+  },
+  {
+    "_id": "61b8495a-c674-4b25-aae8-3dc61cd3d188",
+    "title": "movie",
+    "amount": 1000,
+    "category": "Food",
+    "date": "2026-03-10T11:49:05.399Z"
+  }
+]

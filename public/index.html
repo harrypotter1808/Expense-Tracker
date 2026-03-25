@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Expense Tracker</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dark-mode">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="material-icons-outlined logo-icon">account_balance_wallet</span>
+                <h2>SmartTrack</h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-view="dashboard-personal">
+                    <span class="material-icons-outlined">account_balance</span>
+                    <span>Personal</span>
+                </a>
+                <a href="#" class="nav-item" data-view="dashboard-savings">
+                    <span class="material-icons-outlined">savings</span>
+                    <span>Savings</span>
+                </a>
+                <a href="#" class="nav-item" data-view="add-expense">
+                    <span class="material-icons-outlined">add_circle</span>
+                    <span>Add Expense</span>
+                </a>
+                <a href="#" class="nav-item" data-view="reports">
+                    <span class="material-icons-outlined">pie_chart</span>
+                    <span>Reports</span>
+                </a>
+                <a href="#" class="nav-item" data-view="settings">
+                    <span class="material-icons-outlined">settings</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="theme-toggle">
+                <span class="material-icons-outlined dark-icon active">dark_mode</span>
+                <span class="material-icons-outlined light-icon">light_mode</span>
+                <label class="switch">
+                    <input type="checkbox" id="theme-switch" checked>
+                    <span class="slider round"></span>
+                </label>
+            </div>
+        </aside>
+
+        <!-- Main Content (Views) -->
+        <main class="main-content">
+
+            <!-- Dashboard Personal View -->
+            <section id="dashboard-personal" class="view-section active">
+                <header class="main-header">
+                    <div class="header-left">
+                        <h1>Personal Dashboard</h1>
+                        <div style="display: flex; gap: 1rem; align-items: center; margin-top: 0.5rem;">
+                            <p class="date-str" id="current-date-personal">Today</p>
+                            <select id="date-filter-personal"
+                                style="padding: 0.3rem 0.5rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); cursor: pointer;">
+                                <option value="all" selected>All Time</option>
+                                <option value="month">This Month</option>
+                                <option value="week">Past 7 Days</option>
+                            </select>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <!-- Balance Cards -->
+                    <div class="cards-container">
+                        <div class="balance-card primary">
+                            <div class="card-icon">
+                                <span class="material-icons-outlined">account_balance</span>
+                            </div>
+                            <div class="card-info">
+                                <h3>Total Balance</h3>
+                                <h2 id="total-balance-personal">₹0.00</h2>
+                            </div>
+                        </div>
+                        <div class="balance-card income">
+                            <div class="card-icon">
+                                <span class="material-icons-outlined">trending_up</span>
+                            </div>
+                            <div class="card-info">
+                                <h3>Total Income</h3>
+                                <h2 id="total-income-personal">₹0.00</h2>
+                            </div>
+                        </div>
+                        <div class="balance-card expense">
+                            <div class="card-icon">
+                                <span class="material-icons-outlined">trending_down</span>
+                            </div>
+                            <div class="card-info">
+                                <h3>Total Expense</h3>
+                                <h2 id="total-expense-personal">₹0.00</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Budget Progress -->
+                    <div class="glass-panel"
+                        style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 1.5rem;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Monthly Budget Limit</span>
+                            <span id="budget-text-personal" style="font-weight: 700;">₹0 / ₹0</span>
+                        </div>
+                        <div
+                            style="width: 100%; height: 8px; background: var(--border-color); border-radius: 4px; overflow: hidden;">
+                            <div id="budget-progress-personal"
+                                style="height: 100%; width: 0%; background: var(--primary); transition: width 0.3s ease, background-color 0.3s ease;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart Container -->
+                    <div class="chart-section glass-panel">
+                        <div class="section-header">
+                            <h3>Expense Analytics</h3>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button id="chart-tab-doughnut-personal" class="btn-text"
+                                    style="color: var(--primary); font-weight: 700; text-decoration: underline;">Categories</button>
+                                <button id="chart-tab-line-personal" class="btn-text"
+                                    style="color: var(--text-secondary);">Trends</button>
+                            </div>
+                        </div>
+                        <div class="chart-container" id="doughnut-container-personal">
+                            <canvas id="expenseChart-personal"></canvas>
+                        </div>
+                        <div class="chart-container" id="line-container-personal" style="display: none;">
+                            <canvas id="trendChart-personal"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="transactions-section glass-panel">
+                        <div class="section-header">
+                            <h3>Recent Transactions</h3>
+                            <button id="view-all-btn-personal" class="btn-text">View All</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="transaction-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Category</th>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transaction-list-personal">
+                                    <!-- Dynamic Rows -->
+                                </tbody>
+                            </table>
+                            <div id="empty-state-personal" class="empty-state hidden">
+                                <span class="material-icons-outlined">receipt_long</span>
+                                <p>No transactions found</p>
+                            </div>
+                        </div>
+                        <div id="pagination-controls-personal" style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--border-color);">
+                            <button id="prev-page-personal" class="btn-text" style="padding: 0.5rem 1rem;">&laquo; Prev</button>
+                            <span id="page-info-personal" style="color: var(--text-secondary); font-size: 0.9rem;">Page 1 of 1</span>
+                            <button id="next-page-personal" class="btn-text" style="padding: 0.5rem 1rem;">Next &raquo;</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Savings View -->
+            <section id="dashboard-savings" class="view-section">
+                <header class="main-header">
+                    <div class="header-left">
+                        <h1>Savings Dashboard</h1>
+                        <div style="display: flex; gap: 1rem; align-items: center; margin-top: 0.5rem;">
+                            <p class="date-str" id="current-date-savings">Today</p>
+                            <select id="date-filter-savings"
+                                style="padding: 0.3rem 0.5rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); cursor: pointer;">
+                                <option value="all" selected>All Time</option>
+                                <option value="month">This Month</option>
+                                <option value="week">Past 7 Days</option>
+                            </select>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <!-- Balance Cards -->
+                    <div class="cards-container">
+                        <div class="balance-card primary">
+                            <div class="card-icon">
+                                <span class="material-icons-outlined">account_balance</span>
+                            </div>
+                            <div class="card-info">
+                                <h3>Total Balance</h3>
+                                <h2 id="total-balance-savings">₹0.00</h2>
+                            </div>
+                        </div>
+                        <div class="balance-card income">
+                            <div class="card-icon">
+                                <span class="material-icons-outlined">trending_up</span>
+                            </div>
+                            <div class="card-info">
+                                <h3>Total Income</h3>
+                                <h2 id="total-income-savings">₹0.00</h2>
+                            </div>
+                        </div>
+                        <div class="balance-card expense">
+                            <div class="card-icon">
+                                <span class="material-icons-outlined">trending_down</span>
+                            </div>
+                            <div class="card-info">
+                                <h3>Total Expense</h3>
+                                <h2 id="total-expense-savings">₹0.00</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Budget Progress -->
+                    <div class="glass-panel"
+                        style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 1.5rem;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Monthly Budget Limit</span>
+                            <span id="budget-text-savings" style="font-weight: 700;">₹0 / ₹0</span>
+                        </div>
+                        <div
+                            style="width: 100%; height: 8px; background: var(--border-color); border-radius: 4px; overflow: hidden;">
+                            <div id="budget-progress-savings"
+                                style="height: 100%; width: 0%; background: var(--primary); transition: width 0.3s ease, background-color 0.3s ease;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart Container -->
+                    <div class="chart-section glass-panel">
+                        <div class="section-header">
+                            <h3>Expense Analytics</h3>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button id="chart-tab-doughnut-savings" class="btn-text"
+                                    style="color: var(--primary); font-weight: 700; text-decoration: underline;">Categories</button>
+                                <button id="chart-tab-line-savings" class="btn-text"
+                                    style="color: var(--text-secondary);">Trends</button>
+                            </div>
+                        </div>
+                        <div class="chart-container" id="doughnut-container-savings">
+                            <canvas id="expenseChart-savings"></canvas>
+                        </div>
+                        <div class="chart-container" id="line-container-savings" style="display: none;">
+                            <canvas id="trendChart-savings"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="transactions-section glass-panel">
+                        <div class="section-header">
+                            <h3>Recent Transactions</h3>
+                            <button id="view-all-btn-savings" class="btn-text">View All</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="transaction-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Category</th>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transaction-list-savings">
+                                    <!-- Dynamic Rows -->
+                                </tbody>
+                            </table>
+                            <div id="empty-state-savings" class="empty-state hidden">
+                                <span class="material-icons-outlined">receipt_long</span>
+                                <p>No transactions found</p>
+                            </div>
+                        </div>
+                        <div id="pagination-controls-savings" style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--border-color);">
+                            <button id="prev-page-savings" class="btn-text" style="padding: 0.5rem 1rem;">&laquo; Prev</button>
+                            <span id="page-info-savings" style="color: var(--text-secondary); font-size: 0.9rem;">Page 1 of 1</span>
+                            <button id="next-page-savings" class="btn-text" style="padding: 0.5rem 1rem;">Next &raquo;</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Expense View -->
+            <section id="add-expense" class="view-section">
+                <header class="main-header">
+                    <h1>Add New Transaction</h1>
+                </header>
+                <div class="form-container glass-panel">
+                    <form id="transaction-form">
+                        <div class="form-group">
+                            <label for="title">Title</label>
+                            <input type="text" id="title" placeholder="e.g. Groceries" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="trackerType">Tracker</label>
+                            <select id="trackerType" required>
+                                <option value="Personal" selected>Personal</option>
+                                <option value="Savings">Savings</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="amount">Amount</label>
+                            <input type="number" id="amount"
+                                placeholder="Input negative for expense, positive for income" required step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" required>
+                                <option value="" disabled selected>Select Category</option>
+                                <option value="Food">Food & Dining</option>
+                                <option value="Rent">Rent & Utilities</option>
+                                <option value="Transport">Transportation</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Income">Salary / Income</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">Add Transaction</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Reports View -->
+            <section id="reports" class="view-section">
+                <header class="main-header">
+                    <h1>Comprehensive Reports</h1>
+                    <div style="display: flex; gap: 1rem;">
+                        <button id="import-csv-btn" class="btn-primary" style="background-color: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border-color); padding: 0.5rem 1rem; width: auto; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;" onclick="document.getElementById('csv-file-input').click()">
+                            <span class="material-icons-outlined" style="font-size: 1.2rem;">upload</span> Import CSV
+                        </button>
+                        <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+                        <button id="export-csv-btn" class="btn-primary"
+                            style="padding: 0.5rem 1rem; width: auto; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <span class="material-icons-outlined" style="font-size: 1.2rem;">download</span> Export CSV
+                        </button>
+                    </div>
+                </header>
+                <div class="glass-panel">
+                    <div class="section-header">
+                        <h3>Spending by Category</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="transaction-table">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Total Spent</th>
+                                </tr>
+                            </thead>
+                            <tbody id="category-report-list">
+                                <!-- Dynamic Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="settings" class="view-section">
+                <header class="main-header">
+                    <h1>Settings</h1>
+                </header>
+                <div class="form-container glass-panel">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" value="Prajwal" readonly style="opacity: 0.7; cursor: not-allowed;">
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Budget Goal (₹)</label>
+                        <input type="number" id="budget-input" placeholder="e.g. 50000" min="0" step="100">
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <button id="save-budget-btn" class="btn-primary">Save Budget</button>
+                    </div>
+                    <div class="form-group" style="margin-top: 2rem;">
+                        <label>Preferred Currency</label>
+                        <select id="currency-select" disabled style="opacity: 0.7; cursor: not-allowed;">
+                            <option value="INR" selected>Indian Rupee (₹)</option>
+                            <option value="USD">US Dollar ($)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-top: 2rem;">
+                        <h3 style="color: var(--danger); margin-bottom: 1rem;">Danger Zone</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.9rem;">Permanently
+                            remove all your transaction data. This action cannot be undone.</p>
+                        <button id="wipe-data-btn" class="btn-primary" style="background-color: var(--danger);">Wipe All
+                            Data</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- App JS -->
+    <script src="js/app.js"></script>
+</body>
+
+</html>
